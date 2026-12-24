@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>BiblioDEX</title>
+<link rel="stylesheet" href="/estilo.css"></head>
+<body><main><h1>Biblio<span>DEX</span></h1>
+<div id="invitacion" hidden>
+<h2 data-t="titulo">Te han invitado</h2>
+<p data-t="texto">Abre este enlace en un móvil con BiblioDEX para unirte a la lista o al club.</p>
+<a class="boton" id="abrir" data-t="abrir">Abrir en BiblioDEX</a>
+<div class="caja"><p data-t="ayuda">¿No se abre? Copia el enlace y, en la app, ve a Comunidad, botón de menú, «Unirme con un enlace».</p>
+<code id="enlace"></code>
+<button class="boton suave" id="copiar" data-t="copiar">Copiar el enlace</button></div>
+</div>
+<div id="nada" hidden><h2 data-t="nada">Esta página no existe</h2><p data-t="nada_texto">Comprueba que el enlace esté entero.</p></div>
+</main><script>
+const T={
+ca:{titulo:"T'han convidat",texto:"Obre aquest enllaç en un mòbil amb BiblioDEX per unir-te a la llista o al club.",abrir:"Obre a BiblioDEX",ayuda:"No s'obre? Copia l'enllaç i, a l'app, ves a Comunitat, botó de menú, «Uneix-m'hi amb un enllaç».",copiar:"Copia l'enllaç",copiado:"Copiat",nada:"Aquesta pàgina no existeix",nada_texto:"Comprova que l'enllaç sigui sencer."},
+en:{titulo:"You've been invited",texto:"Open this link on a phone with BiblioDEX to join the list or club.",abrir:"Open in BiblioDEX",ayuda:"Not opening? Copy the link and, in the app, go to Community, menu button, “Join with a link”.",copiar:"Copy the link",copiado:"Copied",nada:"This page does not exist",nada_texto:"Check that the link is complete."},
+es:{copiado:"Copiado"}};
+const lengua=(navigator.languages||[navigator.language]).map(l=>l.slice(0,2)).find(l=>T[l])||'es',t=T[lengua];
+document.documentElement.lang=lengua;
+document.querySelectorAll('[data-t]').forEach(e=>{if(t[e.dataset.t])e.textContent=t[e.dataset.t]});
+const c=(location.pathname.match(/^\/invite\/([A-Za-z0-9]{12})\/?$/)||[])[1];
+document.getElementById(c?'invitacion':'nada').hidden=false;
+if(c){const u='https://bibliodex.neur-hex.com/invite/'+c;
+ document.getElementById('enlace').textContent=u;
+ // intent: abre la app aunque Android no haya verificado aún la web.
+ const b=document.getElementById('abrir');
+ if(/Android/.test(navigator.userAgent))b.href='intent://bibliodex.neur-hex.com/invite/'+c+'#Intent;scheme=https;package=com.hex.neur.bibliodex;end';else b.hidden=true;
+ document.getElementById('copiar').onclick=async e=>{try{await navigator.clipboard.writeText(u);e.target.textContent=t.copiado}catch(_){getSelection().selectAllChildren(document.getElementById('enlace'))}};}
+</script></body></html>
